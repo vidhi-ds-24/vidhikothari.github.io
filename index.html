@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vidhi Kothari - The Figure-Outer | 3D Healthcare Systems, Strategy &amp; AI Portfolio</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js (r128) & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <!-- Editorial & Technical Fonts: Outfit, Plus Jakarta Sans, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Outfit"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-primary: #070D14;
+      --bg-secondary: #0D1622;
+      --bg-card: rgba(15, 24, 38, 0.82);
+      --border-color: rgba(56, 189, 248, 0.18);
+      --text-primary: #F1F5F9;
+      --text-muted: #94A3B8;
+      --accent-primary: #10B981;
+      --accent-secondary: #0EA5E9;
+      --accent-warm: #F59E0B;
+      --grid-line: rgba(14, 165, 233, 0.06);
+    }
+
+    body[data-theme="sterile"] {
+      --bg-primary: #F4F7F9;
+      --bg-secondary: #E9EFF4;
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --border-color: rgba(15, 23, 42, 0.12);
+      --text-primary: #0F172A;
+      --text-muted: #475569;
+      --accent-primary: #0D9488;
+      --accent-secondary: #0284C7;
+      --accent-warm: #D97706;
+      --grid-line: rgba(15, 23, 42, 0.05);
+    }
+
+    body[data-theme="classical"] {
+      --bg-primary: #141110;
+      --bg-secondary: #1D1816;
+      --bg-card: rgba(31, 25, 23, 0.88);
+      --border-color: rgba(180, 138, 78, 0.28);
+      --text-primary: #F5F2EB;
+      --text-muted: #B8AFA3;
+      --accent-primary: #C86D51;
+      --accent-secondary: #D4A359;
+      --accent-warm: #5E8C6A;
+      --grid-line: rgba(212, 163, 89, 0.06);
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: background-color 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+    }
+
+    .clinical-grid-bg {
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    .surface-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color 0.25s ease, background-color 0.35s ease;
+    }
+
+    .surface-card:hover {
+      border-color: var(--accent-primary);
+    }
+
+    .text-theme-primary { color: var(--text-primary); }
+    .text-theme-muted { color: var(--text-muted); }
+    .text-accent-main { color: var(--accent-primary); }
+    .text-accent-sec { color: var(--accent-secondary); }
+    .bg-accent-main { background-color: var(--accent-primary); }
+    .bg-theme-secondary { background-color: var(--bg-secondary); }
+    .border-theme { border-color: var(--border-color); }
+
+    /* ECG Pulse Line Animation */
+    @keyframes ecgDash {
+      to { stroke-dashoffset: -240; }
+    }
+    .ecg-animate {
+      stroke-dasharray: 120 120;
+      animation: ecgDash 3.2s linear infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: var(--accent-primary); border-radius: 4px; }
+
+    /* Auto-Scrolling Photo Gallery Marquee */
+    @keyframes galleryScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .gallery-marquee-track {
+      display: flex;
+      width: max-content;
+      animation: galleryScroll 36s linear infinite;
+    }
+    .gallery-marquee-wrapper:hover .gallery-marquee-track {
+      animation-play-state: paused;
+    }
+  </style>
+</head>
+<body data-theme="icu" class="clinical-grid-bg antialiased selection:bg-emerald-500 selection:text-slate-950">
+
+  <!-- ===================================================================== -->
+  <!-- CLINICAL BOOT PRELOADER (Auto-completes in 1.1s or instant skip)      -->
+  <!-- ===================================================================== -->
+  <div id="preloader" class="fixed inset-0 z-50 bg-[#070D14] text-slate-100 flex flex-col items-center justify-center p-6 transition-opacity duration-500">
+    <div class="max-w-md w-full space-y-5 font-mono">
+      <div class="flex items-center justify-between text-xs text-emerald-400">
+        <span>SYS.BOOT // VK-HEALTHCARE-DECK v2.6</span>
+        <span id="boot-pct">0%</span>
+      </div>
+      <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+        <div id="boot-bar" class="h-full bg-gradient-to-r from-emerald-400 to-sky-400 w-0 transition-all duration-200"></div>
+      </div>
+      <svg viewBox="0 0 300 44" class="w-full h-10 stroke-emerald-400 fill-none" stroke-width="2">
+        <polyline class="ecg-animate" points="0,22 65,22 76,22 84,8 92,38 100,4 108,32 116,22 185,22 196,22 204,8 212,38 220,4 228,32 236,22 300,22" />
+      </svg>
+      <div class="flex items-center justify-between text-[11px] text-slate-400">
+        <span id="boot-status">CALIBRATING 18 KEYSWITCH ACTUATORS...</span>
+        <button onclick="dismissPreloader()" class="text-sky-400 hover:text-white underline cursor-pointer">SKIP &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification (No alert() used) -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 text-slate-100 px-4 py-3 rounded-xl border border-emerald-400/50 shadow-2xl flex items-center gap-3 font-mono text-xs">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+      <span id="toast-message">Telemetry updated</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION & CONSOLE CUSTOMIZER BAR                               -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 border-b border-theme backdrop-blur-xl bg-opacity-85" style="background-color: var(--bg-primary);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand Identity -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-11 h-11 rounded-xl overflow-hidden border-2 border-emerald-400/70 bg-slate-900 shrink-0 shadow-sm">
+          <img src="headshot.jpg" alt="Vidhi Kothari" class="w-full h-full object-cover [object-position:center_20%] site-headshot-img" onerror="this.onerror=null;this.src='https://placehold.co/88x88/0F172A/10B981?text=VK';" />
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-bold text-base tracking-tight text-theme-primary">VIDHI KOTHARI</span>
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              ONLINE // PITTSBURGH
+            </span>
+          </div>
+          <p class="font-mono text-[10px] text-theme-muted uppercase tracking-wider">The Figure-Outer &bull; Healthcare at Large</p>
+        </div>
+      </a>
+
+      <!-- Navigation Links -->
+      <nav class="hidden md:flex items-center gap-6 font-mono text-xs uppercase tracking-wider text-theme-muted">
+        <a href="#deck" class="hover:text-accent-main transition-colors">01. Home</a>
+        <a href="#projects" class="hover:text-accent-main transition-colors">02. Research &amp; Builds</a>
+        <a href="#experience" class="hover:text-accent-main transition-colors">03. Experience</a>
+        <a href="#awards" class="hover:text-accent-main transition-colors">04. Awards</a>
+        <a href="#education" class="hover:text-accent-main transition-colors">05. Foundations</a>
+        <a href="#extracurriculars" class="hover:text-accent-main transition-colors">06. Creative</a>
+        <a href="#gallery" class="hover:text-accent-main transition-colors">07. Gallery</a>
+        <a href="#contact" class="hover:text-accent-main transition-colors">08. Dispatch</a>
+      </nav>
+
+      <!-- Console Theme & Audio Controls (Inspired by Template Customizer) -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center rounded-xl border border-theme p-1 bg-theme-secondary font-mono text-[10px]">
+          <button onclick="setConsoleTheme('icu')" id="theme-btn-icu" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold transition-colors cursor-pointer" title="ICU Telemetry Dark Mode">
+            ICU
+          </button>
+          <button onclick="setConsoleTheme('sterile')" id="theme-btn-sterile" class="px-2.5 py-1 rounded-lg text-theme-muted hover:text-theme-primary font-semibold transition-colors cursor-pointer" title="Surgical Sterile Light Mode">
+            STERILE
+          </button>
+          <button onclick="setConsoleTheme('classical')" id="theme-btn-classical" class="px-2.5 py-1 rounded-lg text-theme-muted hover:text-theme-primary font-semibold transition-colors cursor-pointer" title="Classical Cos & Kashi Palette">
+            CLASSICAL
+          </button>
+        </div>
+
+        <button onclick="toggleAudio()" id="audio-toggle-btn" class="p-2 rounded-xl border border-theme bg-theme-secondary text-theme-primary hover:border-emerald-400 transition-colors cursor-pointer" title="Toggle Mechanical Switch Sound">
+          <svg id="audio-icon-on" class="w-4 h-4 text-accent-main" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+          </svg>
+          <svg id="audio-icon-off" class="w-4 h-4 text-theme-muted hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-24">
+
+    <!-- ===================================================================== -->
+    <!-- HERO & INTERACTIVE 3D CLINICAL COMMAND KEYBOARD                       -->
+    <!-- ===================================================================== -->
+    <section id="deck" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      
+      <!-- Left Column: Operator Narrative, Portrait Cameo & Quick Actions (5 Cols) -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-theme bg-theme-secondary font-mono text-xs text-accent-main">
+          <span>THE FIGURE-OUTER</span>
+          <span>&bull;</span>
+          <span>CMU HEINZ MS-HCAIT '27</span>
+        </div>
+
+        <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-[50px] leading-[1.06] tracking-tight text-theme-primary">
+          A Figure-Outer for <span class="text-accent-main">Healthcare and Beyond.</span>
+        </h1>
+
+        <!-- Prominent Editorial / Telemetry Portrait Showcase Card -->
+        <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center sm:items-stretch gap-5 border-emerald-400/30 shadow-xl">
+          <div class="w-40 h-44 sm:w-[172px] sm:h-[196px] rounded-2xl overflow-hidden border-2 border-emerald-400/75 bg-slate-900 shrink-0 relative shadow-lg">
+            <img
+              id="hero-headshot-img"
+              src="headshot.jpg"
+              alt="Vidhi Kothari - The Figure-Outer"
+              class="w-full h-full object-cover [object-position:center_20%] site-headshot-img"
+              onerror="this.onerror=null;this.src='https://placehold.co/344x392/0F172A/10B981?text=Vidhi+Kothari';"
+            />
+            <div class="absolute bottom-2 left-2 right-2 px-2 py-1 rounded-lg bg-slate-950/85 border border-emerald-400/40 backdrop-blur-md text-center font-mono text-[9px] font-bold text-emerald-300 tracking-wider">
+              PITTSBURGH, PA // CMU HEINZ '27
+            </div>
+          </div>
+
+          <div class="flex-1 flex flex-col justify-between space-y-3 text-center sm:text-left">
+            <div class="space-y-1.5">
+              <div class="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-accent-main font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                OPERATOR PROFILE // ACTIVE
+              </div>
+              <h2 class="font-display font-bold text-xl text-theme-primary leading-tight">Vidhi Kothari</h2>
+              <p class="text-xs text-theme-muted leading-relaxed">
+                <strong class="text-theme-primary">The Figure-Outer.</strong> A fast learner and clear communicator with deep roots in healthcare, and the adaptability to build, solve, and lead across industries, backed by hands-on experience.
+              </p>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <div class="flex flex-wrap justify-center sm:justify-start gap-2 font-mono text-[11px]">
+                <button onclick="copyToClipboard('vidhikot@andrew.cmu.edu', 'Email')" class="px-3 py-1.5 rounded-lg bg-accent-main text-slate-950 font-bold hover:opacity-90 transition-opacity cursor-pointer">
+                  Copy Email
+                </button>
+                <a href="https://linkedin.com/in/vidhi-kothari-cmu/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg border border-theme text-theme-primary hover:border-emerald-400 text-center transition-colors">
+                  LinkedIn &nearr;
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-sm sm:text-base text-theme-muted leading-relaxed">
+          Give me a messy problem and I will learn what I need to, bring the right people together, and build a working solution fast. My deepest expertise is in <strong class="text-theme-primary">healthcare</strong>: from hospital workflows and AI to supply chains. My experience in <strong class="text-theme-primary">consulting (Guiding Elephant) and startups (Thnkrr)</strong> shows I can adapt quickly and deliver in any industry.
+        </p>
+
+        <!-- Desktop Live Telemetry Readout Box (Synced with 3D Keyboard Hover & Keypresses!) -->
+        <div id="telemetry-panel-desktop" class="hidden lg:block surface-card rounded-2xl p-5 border-l-4 border-l-emerald-400 space-y-2.5">
+          <div class="flex items-center justify-between font-mono text-[11px]">
+            <span id="hud-category" class="text-accent-main font-bold uppercase tracking-wider">HEALTHCARE SYSTEMS &amp; SIMULATION</span>
+            <span id="hud-shortcut" class="px-2 py-0.5 rounded bg-theme-secondary border border-theme text-theme-muted">KEY [Q]</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <h2 id="hud-title" class="font-display font-bold text-2xl text-theme-primary">SimPy Digital Process Twins</h2>
+            <span id="hud-level" class="font-mono text-xs text-accent-sec font-semibold">EXPERT</span>
+          </div>
+          <p id="hud-desc" class="text-sm text-theme-muted leading-relaxed">
+            Virtual models of hospital radiology and pathology departments used to test changes safely before spending money or disrupting patient care. First-author IEEE ICHI 2026 paper.
+          </p>
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-theme font-mono text-[11px]">
+            <span id="hud-metric" class="text-theme-primary font-semibold">Impact: IEEE ICHI '26 + POMS Stockholm</span>
+            <button onclick="jumpToActiveProject()" class="text-accent-main hover:underline font-bold cursor-pointer">
+              Inspect Related Build &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Interactive 3D Mechanical Keyboard Canvas Stage (7 Cols) -->
+      <div class="lg:col-span-7">
+        <div class="surface-card rounded-3xl overflow-hidden relative shadow-2xl">
+          
+          <!-- Top Console Status Header -->
+          <div class="px-4 sm:px-5 py-3.5 border-b border-theme flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span class="text-theme-muted ml-1">Skill-Based Experience</span>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3 text-theme-muted">
+              <span class="hidden sm:inline">Drag to Orbit &bull; Click or Press [Q-N]</span>
+              <button onclick="toggleMobile3DView()" id="mobile-3d-toggle-btn" class="lg:hidden px-2.5 py-1 rounded-lg bg-theme-secondary border border-theme text-accent-main hover:border-emerald-400 cursor-pointer">
+                3D Deck
+              </button>
+              <button onclick="resetCameraView()" class="hidden lg:inline-block px-2.5 py-1 rounded-lg bg-theme-secondary border border-theme text-theme-primary hover:border-emerald-400 cursor-pointer">
+                Reset View
+              </button>
+            </div>
+          </div>
+
+          <!-- 3D WebGL Canvas Container (Full on desktop, compact toggleable on mobile so tabs + description fit together!) -->
+          <div id="keyboard-canvas-wrapper" class="hidden lg:block relative w-full h-[320px] sm:h-[420px] lg:h-[500px] cursor-grab active:cursor-grabbing select-none">
+            <canvas id="keyboard-canvas" class="w-full h-full block"></canvas>
+
+            <!-- Floating Interactive Legend Pill -->
+            <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+              <div class="px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700/70 text-slate-200 font-mono text-[11px] backdrop-blur-md">
+                Active Key: <span id="canvas-active-key" class="text-emerald-400 font-bold">SIMPY [Q]</span>
+              </div>
+              <div class="flex gap-1.5 pointer-events-auto">
+                <button onclick="triggerDemoWave()" class="px-3 py-1.5 rounded-xl bg-slate-950/85 hover:bg-emerald-500 hover:text-slate-950 border border-slate-700/70 text-slate-200 font-mono text-[11px] backdrop-blur-md transition-colors cursor-pointer">
+                  Run Pulse Wave
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile Combined Tab Bar + Live Description (Both visible together in one viewport!) -->
+          <div class="lg:hidden border-b border-theme bg-theme-secondary p-3 space-y-3">
+            <div class="flex items-center justify-between font-mono text-[10px] text-theme-muted uppercase tracking-wider px-0.5">
+              <span>Tap a Skill Tab (Swipe &larr; &rarr;)</span>
+              <span id="mobile-filter-status-label" class="text-accent-main font-semibold">SIMPY [Q]</span>
+            </div>
+            <!-- Scrollable horizontal chip bar -->
+            <div id="mobile-key-strip" class="flex gap-2 overflow-x-auto pb-1.5 no-scrollbar snap-x">
+              <!-- Populated by JS -->
+            </div>
+            <!-- Immediately visible Description Card coupled right beneath the tabs -->
+            <div id="telemetry-panel-mobile" class="rounded-2xl p-4 bg-slate-950/40 border border-theme border-l-4 border-l-emerald-400 space-y-2">
+              <div class="flex items-center justify-between font-mono text-[10px]">
+                <span id="hud-category-mobile" class="text-accent-main font-bold uppercase tracking-wider">HEALTHCARE SYSTEMS &amp; SIMULATION</span>
+                <span id="hud-level-mobile" class="text-accent-sec font-semibold">EXPERT</span>
+              </div>
+              <h2 id="hud-title-mobile" class="font-display font-bold text-lg text-theme-primary leading-snug">SimPy Digital Process Twins</h2>
+              <p id="hud-desc-mobile" class="text-xs text-theme-muted leading-relaxed">
+                Virtual models of hospital radiology and pathology departments used to test changes safely before spending money or disrupting patient care. First-author IEEE ICHI 2026 paper.
+              </p>
+              <div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-theme font-mono text-[10px]">
+                <span id="hud-metric-mobile" class="text-theme-primary font-semibold">Impact: IEEE ICHI '26 + POMS Stockholm</span>
+                <button onclick="jumpToActiveProject()" class="text-accent-main hover:underline font-bold cursor-pointer">
+                  Inspect Build &rarr;
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Tactile Key Strip for Desktop / One-Click Accessibility -->
+          <div class="hidden lg:block p-3.5 border-t border-theme bg-theme-secondary">
+            <div class="flex items-center justify-between mb-2 font-mono text-[10px] text-theme-muted uppercase tracking-wider px-1">
+              <span>Quick-Fire Keycap Matrix (Synced with 3D Keys &amp; Physical Keyboard)</span>
+              <span id="filter-status-label">Showing All Builds</span>
+            </div>
+            <div id="quick-key-grid" class="grid grid-cols-6 gap-1.5 font-mono text-[10px] sm:text-xs">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 02: RESEARCH & BUILDS (PROJECTS)                              -->
+    <!-- ===================================================================== -->
+    <section id="projects" class="space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-theme pb-6">
+        <div>
+          <span class="font-mono text-xs font-bold uppercase tracking-widest text-accent-main">02 // RESEARCH &amp; BUILDS</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-theme-primary mt-1">
+            Projects &amp; Publications
+          </h2>
+        </div>
+        <div class="flex flex-wrap gap-2 font-mono text-xs" id="project-filter-bar">
+          <button onclick="filterProjects('all', true)" data-filter="all" class="proj-filter-btn px-3 py-1.5 rounded-lg bg-accent-main text-slate-950 font-bold cursor-pointer transition-colors">
+            All (6)
+          </button>
+          <button onclick="filterProjects('simulation', true)" data-filter="simulation" class="proj-filter-btn px-3 py-1.5 rounded-lg border border-theme text-theme-muted hover:text-theme-primary cursor-pointer transition-colors">
+            Simulation
+          </button>
+          <button onclick="filterProjects('optimization', true)" data-filter="optimization" class="proj-filter-btn px-3 py-1.5 rounded-lg border border-theme text-theme-muted hover:text-theme-primary cursor-pointer transition-colors">
+            Optimization
+          </button>
+          <button onclick="filterProjects('ai-policy', true)" data-filter="ai-policy" class="proj-filter-btn px-3 py-1.5 rounded-lg border border-theme text-theme-muted hover:text-theme-primary cursor-pointer transition-colors">
+            AI &amp; Policy
+          </button>
+        </div>
+      </div>
+
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated by renderProjects() -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 03: EXPERIENCE                                                -->
+    <!-- ===================================================================== -->
+    <section id="experience" class="space-y-8">
+      <div class="border-b border-theme pb-6">
+        <span class="font-mono text-xs font-bold uppercase tracking-widest text-accent-sec">03 // OPERATOR TRACK RECORD</span>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl text-theme-primary mt-1">
+          Experience
+        </h2>
+      </div>
+
+      <div id="experience-list" class="space-y-5">
+        <!-- Populated by renderExperience() -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 04: AWARDS & HONORS                                           -->
+    <!-- ===================================================================== -->
+    <section id="awards" class="space-y-8">
+      <div class="border-b border-theme pb-6">
+        <span class="font-mono text-xs font-bold uppercase tracking-widest text-amber-400">04 // RECOGNITION &amp; DISTINCTION</span>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl text-theme-primary mt-1">
+          Awards &amp; Honors
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <article class="surface-card rounded-2xl p-6 border-l-4 border-l-amber-400 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+            <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 font-bold">2026</span>
+            <span class="text-theme-muted">HBA Pittsburgh</span>
+          </div>
+          <h3 class="font-display font-bold text-2xl text-theme-primary">Marie Curie Award</h3>
+          <p class="font-semibold text-sm text-accent-sec">Healthcare Businesswomen's Association (HBA), Pittsburgh Chapter</p>
+          <p class="text-sm text-theme-muted leading-relaxed">
+            Recognized for exemplary leadership, community building, and advancing women's representation and impact across the Pittsburgh healthcare ecosystem.
+          </p>
+        </article>
+
+        <article class="surface-card rounded-2xl p-6 border-l-4 border-l-emerald-400 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold">Fall 2026</span>
+            <span class="text-theme-muted">CMU GSA</span>
+          </div>
+          <h3 class="font-display font-bold text-2xl text-theme-primary">Fall 2026 Advocacy Award</h3>
+          <p class="font-semibold text-sm text-accent-sec">Carnegie Mellon University, Graduate Student Assembly (GSA)</p>
+          <p class="text-sm text-theme-muted leading-relaxed">
+            Awarded for Equity, Diversity &amp; Inclusion (EDI) committee leadership in creating an <strong class="text-theme-primary">immigration emergencies handbook for international students</strong> and advocating vocally on their behalf.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 05: EDUCATION, STANDARDS & TECHNICAL STACK                    -->
+    <!-- ===================================================================== -->
+    <section id="education" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Education (6 Cols) -->
+      <div class="lg:col-span-6 space-y-6">
+        <div class="border-b border-theme pb-4">
+          <span class="font-mono text-xs font-bold uppercase tracking-widest text-accent-main">05 // ACADEMIC FOUNDATIONS</span>
+          <h2 class="font-display font-bold text-3xl text-theme-primary mt-1">Education</h2>
+        </div>
+
+        <div class="surface-card rounded-2xl p-6 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold">Expected May 2027</span>
+            <span class="text-theme-muted">Pittsburgh, PA</span>
+          </div>
+          <h3 class="font-display font-bold text-2xl text-theme-primary">Carnegie Mellon University, Heinz College</h3>
+          <p class="font-semibold text-accent-sec">Master of Science in Healthcare Analytics and Information Technology</p>
+          <p class="text-xs text-theme-muted leading-relaxed pt-2 border-t border-theme">
+            <strong class="text-theme-primary">Coursework:</strong> Health Systems and Policy, Health Information Management Systems, Optimization and Decision Modeling, Advanced RDBMS, Operationalizing AI, Systems and Toolchains for AI Engineers, Health Economics.
+          </p>
+        </div>
+
+        <div class="surface-card rounded-2xl p-6 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/30 font-bold">July 2022 &ndash; May 2025</span>
+            <span class="text-theme-muted">Mumbai, India</span>
+          </div>
+          <h3 class="font-display font-bold text-2xl text-theme-primary">Narsee Monjee Institute of Management Studies (NMIMS)</h3>
+          <p class="font-semibold text-accent-sec">Bachelor of Science in Data Science</p>
+          <p class="text-xs text-theme-muted leading-relaxed pt-2 border-t border-theme">
+            <strong class="text-theme-primary">Coursework:</strong> Machine Learning, Big Data Analytics, Time Series Analysis, Hypothesis Testing and Estimation Theory, Design of Experiment.
+          </p>
+        </div>
+      </div>
+
+      <!-- Leadership & Governance (6 Cols) -->
+      <div class="lg:col-span-6 space-y-6">
+        <div class="border-b border-theme pb-4">
+          <span class="font-mono text-xs font-bold uppercase tracking-widest text-amber-400">GOVERNANCE &amp; COMMUNITY</span>
+          <h2 class="font-display font-bold text-3xl text-theme-primary mt-1">Leadership</h2>
+        </div>
+
+        <div class="surface-card rounded-2xl p-6 space-y-5">
+          <!-- Dedicated Heinz College GSA Representative & Committees Card -->
+          <div class="space-y-2 pb-4 border-b border-theme">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display font-bold text-lg text-theme-primary">Graduate Student Assembly (GSA) Representative</h3>
+              <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Fall 2026 Advocacy Award</span>
+            </div>
+            <p class="font-mono text-[11px] text-accent-sec">Heinz College, Carnegie Mellon University</p>
+            <div class="flex flex-wrap gap-1.5 pt-1 font-mono text-[10px]">
+              <span class="px-2 py-0.5 rounded bg-theme-secondary border border-theme text-theme-primary">Academic Affairs</span>
+              <span class="px-2 py-0.5 rounded bg-theme-secondary border border-theme text-emerald-400 font-semibold">Equity, Diversity &amp; Inclusion (EDI)</span>
+              <span class="px-2 py-0.5 rounded bg-theme-secondary border border-theme text-theme-primary">Graduate Student Life</span>
+            </div>
+            <p class="text-sm text-theme-muted leading-relaxed pt-1">
+              Serve on Academic Affairs, EDI, and Graduate Student Life committees. With the <strong class="text-theme-primary">EDI Committee</strong>, led creation of an <strong class="text-theme-primary">immigration emergencies handbook for international students</strong> and advocated vocally for international student support, earning the <strong class="text-emerald-400">Fall 2026 Advocacy Award</strong> from the GSA.
+            </p>
+          </div>
+
+          <div class="space-y-1.5 pb-4 border-b border-theme">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display font-bold text-lg text-theme-primary">Carnegie Mellon University, Heinz College</h3>
+              <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">AY 26-27 Rep</span>
+            </div>
+            <p class="text-sm text-theme-muted">
+              <strong class="text-theme-primary">MSHCAIT AY 26-27 Student Representative</strong> &amp; Admissions Ambassador for Heinz College.
+            </p>
+          </div>
+
+          <div class="space-y-1.5 pb-4 border-b border-theme">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display font-bold text-lg text-theme-primary">Heinz AI Club, Carnegie Mellon University</h3>
+              <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30">Member &amp; Builder</span>
+            </div>
+            <p class="text-sm text-theme-muted">
+              Building applied AI prototypes, agentic clinical workflows, and peer workshops alongside the Heinz College AI builder community.
+            </p>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display font-bold text-lg text-theme-primary">Healthcare Businesswomen's Association (HBA)</h3>
+              <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">Marie Curie Award '26</span>
+            </div>
+            <p class="text-sm text-theme-muted">
+              Membership and Engagement Co-Director At Large, Pittsburgh Chapter.
+            </p>
+          </div>
+        </div>
+
+        <!-- Classical Roots Callout Card -->
+        <div class="surface-card rounded-2xl p-5 border-l-4 border-l-amber-400">
+          <div class="font-mono text-[10px] uppercase tracking-widest text-amber-400">Philosophy &bull; Cos &amp; Kashi to Modern Systems</div>
+          <p class="text-xs text-theme-muted mt-1.5 leading-relaxed">
+            Inspired by Hippocratic bedside observation and Sushruta's clinical taxonomies, every healthcare system I build (from hospital staffing and pharma supply chains to RCM AI) prioritizes real-world workflow anatomy, interpretability, and measurable patient and operational impact.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 06: EXTRACURRICULARS & CREATIVE                               -->
+    <!-- ===================================================================== -->
+    <section id="extracurriculars" class="space-y-8">
+      <div class="border-b border-theme pb-6">
+        <span class="font-mono text-xs font-bold uppercase tracking-widest text-accent-main">06 // BEYOND THE SPREADSHEETS</span>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl text-theme-primary mt-1">
+          Extracurriculars &amp; Creative
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- CMU Indian Ensemble Singing Photo Card -->
+        <article class="lg:col-span-7 surface-card rounded-2xl overflow-hidden flex flex-col sm:flex-row">
+          <div class="sm:w-1/2 relative min-h-[260px] bg-slate-900">
+            <img
+              id="ensemble-photo-img"
+              src="cmu-ensemble.jpg"
+              alt="Vidhi Kothari singing in the CMU Indian Ensemble"
+              class="w-full h-full object-cover"
+              onerror="this.onerror=null;this.src='https://placehold.co/600x480/0F172A/10B981?text=CMU+Indian+Ensemble+Photo';"
+            />
+            <div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-emerald-400/40 font-mono text-[10px] text-emerald-300 backdrop-blur-md">
+              CMU INDIAN ENSEMBLE
+            </div>
+          </div>
+          <div class="sm:w-1/2 p-6 flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <span class="inline-block font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                Music &amp; Performance
+              </span>
+              <h3 class="font-display font-bold text-2xl text-theme-primary leading-snug">
+                Singing in the CMU Indian Ensemble
+              </h3>
+              <p class="text-sm text-theme-muted leading-relaxed">
+                Music has always been how I recharge and connect with people. Performing as a vocalist with the CMU Indian Ensemble lets me celebrate South Asian music on campus and build community outside of class.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Poetry, Music & Art Page Link Card -->
+        <article class="lg:col-span-5 surface-card rounded-2xl p-6 flex flex-col justify-between space-y-5 border-l-4 border-l-amber-400">
+          <div class="space-y-3">
+            <span class="inline-block font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              Poetry &bull; Music &bull; Art
+            </span>
+            <h3 class="font-display font-bold text-2xl text-theme-primary leading-snug">
+              My Creative Corner
+            </h3>
+            <p class="text-sm text-theme-muted leading-relaxed">
+              Outside of healthcare analytics and startups, I write poetry, make music, and create art. Visit my creative page to explore my latest pieces, performances, and visual work.
+            </p>
+          </div>
+          <div class="space-y-3 pt-4 border-t border-theme">
+            <a
+              id="creative-page-link"
+              href="https://www.instagram.com/_wavesofserenity_/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-accent-main text-slate-950 font-mono text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-opacity"
+            >
+              Visit @_wavesofserenity_ &nearr;
+            </a>
+            <p class="font-mono text-[10px] text-theme-muted text-center">
+              Instagram &bull; Poetry, Music &amp; Art
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 07: AUTO-SCROLLING PHOTO GALLERY                              -->
+    <!-- ===================================================================== -->
+    <section id="gallery" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-theme pb-6">
+        <div>
+          <span class="font-mono text-xs font-bold uppercase tracking-widest text-accent-sec">07 // MOMENTS &amp; MILESTONES</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-theme-primary mt-1">
+            Photo Gallery
+          </h2>
+        </div>
+        <p class="font-mono text-[11px] text-theme-muted">
+          Auto-scrolling &bull; Hover or tap to pause
+        </p>
+      </div>
+
+      <div class="gallery-marquee-wrapper relative overflow-hidden rounded-3xl border border-theme bg-theme-secondary py-6">
+        <!-- Subtle side fade masks -->
+        <div class="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 z-10" style="background: linear-gradient(to right, var(--bg-secondary), transparent);"></div>
+        <div class="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 z-10" style="background: linear-gradient(to left, var(--bg-secondary), transparent);"></div>
+
+        <div id="gallery-track" class="gallery-marquee-track gap-5 px-5">
+          <!-- Populated by renderGallery() -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 08: INTERACTIVE DISPATCH / CONTACT TERMINAL                   -->
+    <!-- ===================================================================== -->
+    <section id="contact" class="surface-card rounded-3xl p-6 sm:p-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-5 space-y-4">
+          <div class="flex items-center gap-3.5 pb-1">
+            <div class="w-12 h-12 rounded-xl overflow-hidden border-2 border-emerald-400/70 bg-slate-900 shrink-0 shadow-sm">
+              <img src="headshot.jpg" alt="Vidhi Kothari" class="w-full h-full object-cover [object-position:center_20%] site-headshot-img" onerror="this.onerror=null;this.src='https://placehold.co/96x96/0F172A/10B981?text=VK';" />
+            </div>
+            <div>
+              <span class="font-mono text-xs font-bold uppercase tracking-widest text-accent-main block">08 // GET IN TOUCH</span>
+              <span class="font-mono text-[11px] text-theme-muted">DIRECT LINE // VIDHI KOTHARI</span>
+            </div>
+          </div>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-theme-primary">
+            Let's Solve a Hard Problem Together.
+          </h2>
+          <p class="text-sm text-theme-muted leading-relaxed">
+            Reach out about healthcare AI, hospital operations, strategy, consulting, startups, or research collaborations. I love working on meaningful problems across industries.
+          </p>
+          </div>
+
+          <div class="space-y-1.5 pb-4 border-b border-theme">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display font-bold text-lg text-theme-primary">Carnegie Mellon University &mdash; Heinz College</h3>
+              <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">AY 26–27 Rep</span>
+            </div>
+            <p class="text-sm text-theme-muted">
+              <strong class="text-theme-primary">MSHCAIT AY 26–27 Student Representative</strong> &amp; Admissions Ambassador for Heinz College.
+            </p>
+          </div>
+
+          <div class="space-y-1.5 pb-4 border-b border-theme">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display font-bold text-lg text-theme-primary">Heinz AI Club &mdash; Carnegie Mellon University</h3>
+              <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30">Member &amp; Builder</span>
+            </div>
+            <p class="text-sm text-theme-muted">
+              Building applied AI prototypes, agentic clinical workflows, and peer workshops alongside the Heinz College AI builder community.
+            </p>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display font-bold text-lg text-theme-primary">Healthcare Businesswomen's Association (HBA)</h3>
+              <span class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">Marie Curie Award '26</span>
+            </div>
+            <p class="text-sm text-theme-muted">
+              Membership and Engagement Co-Director At Large, Pittsburgh Chapter.
+            </p>
+          </div>
+        </div>
+
+        <!-- Classical Roots Callout Card -->
+        <div class="surface-card rounded-2xl p-5 border-l-4 border-l-amber-400">
+          <div class="font-mono text-[10px] uppercase tracking-widest text-amber-400">Philosophy &bull; Cos &amp; Kashi to Modern Systems</div>
+          <p class="text-xs text-theme-muted mt-1.5 leading-relaxed">
+            Inspired by Hippocratic bedside observation and Sushruta's clinical taxonomies, every healthcare system I build—from hospital staffing and pharma supply chains to RCM AI—prioritizes real-world workflow anatomy, interpretability, and measurable patient and operational impact.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 05: INTERACTIVE DISPATCH / CONTACT TERMINAL                   -->
+    <!-- ===================================================================== -->
+    <section id="contact" class="surface-card rounded-3xl p-6 sm:p-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-5 space-y-4">
+          <div class="flex items-center gap-3.5 pb-1">
+            <div class="w-12 h-12 rounded-xl overflow-hidden border-2 border-emerald-400/70 bg-slate-900 shrink-0 shadow-sm">
+              <img src="headshot.jpg" alt="Vidhi Kothari" class="w-full h-full object-cover [object-position:center_20%] site-headshot-img" onerror="this.onerror=null;this.src='https://placehold.co/96x96/0F172A/10B981?text=VK';" />
+            </div>
+            <div>
+              <span class="font-mono text-xs font-bold uppercase tracking-widest text-accent-main block">06 // GET IN TOUCH</span>
+              <span class="font-mono text-[11px] text-theme-muted">DIRECT LINE // VIDHI KOTHARI</span>
+            </div>
+          </div>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-theme-primary">
+            Let's Solve a Hard Problem Together.
+          </h2>
+          <p class="text-sm text-theme-muted leading-relaxed">
+            Reach out about healthcare AI, hospital operations, strategy, consulting, startups, or research collaborations—I love working on meaningful problems across industries.
+          </p>
+
+          <div class="space-y-2.5 pt-2 font-mono text-xs">
+            <button onclick="copyToClipboard('vidhikot@andrew.cmu.edu', 'Email')" class="w-full p-3.5 rounded-xl bg-theme-secondary border border-theme hover:border-emerald-400 flex items-center justify-between text-theme-primary cursor-pointer transition-colors">
+              <span>vidhikot@andrew.cmu.edu</span>
+              <span class="text-accent-main">COPY</span>
+            </button>
+            <button onclick="copyToClipboard('412-616-5473', 'Phone')" class="w-full p-3.5 rounded-xl bg-theme-secondary border border-theme hover:border-emerald-400 flex items-center justify-between text-theme-primary cursor-pointer transition-colors">
+              <span>412-616-5473</span>
+              <span class="text-accent-main">COPY</span>
+            </button>
+            <a href="https://linkedin.com/in/vidhi-kothari-cmu/" target="_blank" rel="noopener noreferrer" class="w-full p-3.5 rounded-xl bg-theme-secondary border border-theme hover:border-sky-400 flex items-center justify-between text-theme-primary transition-colors">
+              <span>linkedin.com/in/vidhi-kothari-cmu</span>
+              <span class="text-accent-sec">OPEN &nearr;</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Working Message Composer -->
+        <form onsubmit="handleContactSubmit(event)" class="lg:col-span-7 space-y-4 bg-theme-secondary p-6 rounded-2xl border border-theme">
+          <div class="font-mono text-xs text-theme-muted border-b border-theme pb-2.5 flex items-center justify-between">
+            <span>SEND_A_MESSAGE.MSG</span>
+            <span class="text-emerald-400">DIRECT</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-mono text-[11px] uppercase text-theme-muted mb-1.5">Your Name</label>
+              <input type="text" id="sender-name" required placeholder="Jane Doe / Alex Rivera" class="w-full px-3.5 py-2.5 rounded-xl border border-theme bg-transparent text-theme-primary text-sm focus:outline-none focus:border-emerald-400" />
+            </div>
+            <div>
+              <label class="block font-mono text-[11px] uppercase text-theme-muted mb-1.5">Email Address</label>
+              <input type="email" id="sender-email" required placeholder="you@organization.org" class="w-full px-3.5 py-2.5 rounded-xl border border-theme bg-transparent text-theme-primary text-sm focus:outline-none focus:border-emerald-400" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase text-theme-muted mb-1.5">What are you working on?</label>
+            <textarea id="sender-msg" rows="3" required placeholder="Tell me about the project, role, or problem you're trying to solve..." class="w-full px-3.5 py-2.5 rounded-xl border border-theme bg-transparent text-theme-primary text-sm focus:outline-none focus:border-emerald-400"></textarea>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span class="font-mono text-[11px] text-theme-muted">Location: Pittsburgh, PA (Open to Relocation)</span>
+            <button type="submit" class="px-6 py-3 rounded-xl bg-accent-main text-slate-950 font-mono text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer">
+              Send Message &rarr;
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-theme py-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-theme-muted">
+      <span>&copy; 2026 VIDHI KOTHARI // BUILT WITH THREE.JS &amp; HEALTHCARE SYSTEMS PRECISION</span>
+      <span>PRESS [Q–N] ANYWHERE ON DESKTOP TO ACTUATE 3D KEYS</span>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- CASE STUDY MODAL                                                      -->
+  <!-- ===================================================================== -->
+  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm" onclick="if(event.target.id==='project-modal') closeProjectModal()">
+    <div class="surface-card rounded-3xl max-w-2xl w-full p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto shadow-2xl">
+      <button onclick="closeProjectModal()" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-theme-secondary border border-theme text-theme-primary hover:border-emerald-400 font-mono text-xs font-bold cursor-pointer">
+        ESC
+      </button>
+      <span id="modal-badge" class="inline-block font-mono text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 mb-3"></span>
+      <h3 id="modal-title" class="font-display font-bold text-2xl sm:text-3xl text-theme-primary pr-10"></h3>
+      <p id="modal-subtitle" class="font-mono text-xs text-accent-sec mt-1"></p>
+      <div id="modal-tags" class="flex flex-wrap gap-1.5 mt-4"></div>
+      <div id="modal-bullets" class="mt-6 pt-5 border-t border-theme space-y-3 text-sm text-theme-primary leading-relaxed"></div>
+      <div class="mt-6 pt-4 border-t border-theme flex justify-end">
+        <button onclick="closeProjectModal()" class="px-5 py-2.5 rounded-xl bg-accent-main text-slate-950 font-mono text-xs font-bold uppercase cursor-pointer">
+          Close Brief
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC & THREE.JS 3D MECHANICAL KEYBOARD ENGINE            -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. STATE, THEME & MECHANICAL AUDIO ENGINE
+    // -----------------------------------------------------------------------
+    let audioEnabled = true;
+    let audioCtx = null;
+    let activeKeyCode = 'Q';
+    let currentFilter = 'all';
+
+    function playMechanicalClick(pitch = 1.0) {
+      if (!audioEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(190 * pitch, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(55, audioCtx.currentTime + 0.045);
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.055);
+      } catch (e) {
+        // Ignore audio errors on restricted browsers
+      }
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      document.getElementById('audio-icon-on')?.classList.toggle('hidden', !audioEnabled);
+      document.getElementById('audio-icon-off')?.classList.toggle('hidden', audioEnabled);
+      showToast(audioEnabled ? 'Mechanical click audio ON' : 'Mechanical click audio MUTED');
+    }
+
+    function setConsoleTheme(theme) {
+      document.body.setAttribute('data-theme', theme);
+      ['icu', 'sterile', 'classical'].forEach(t => {
+        const btn = document.getElementById(`theme-btn-${t}`);
+        if (!btn) return;
+        if (t === theme) {
+          btn.classList.add('bg-emerald-500', 'text-slate-950', 'font-bold');
+          btn.classList.remove('text-theme-muted');
+        } else {
+          btn.classList.remove('bg-emerald-500', 'text-slate-950', 'font-bold');
+          btn.classList.add('text-theme-muted');
+        }
+      });
+      playMechanicalClick(theme === 'icu' ? 1.0 : theme === 'sterile' ? 1.15 : 0.85);
+      showToast(`Theme switched to ${theme.toUpperCase()}`);
+    }
+
+    function toggleMobile3DView() {
+      const wrapper = document.getElementById('keyboard-canvas-wrapper');
+      const btn = document.getElementById('mobile-3d-toggle-btn');
+      if (!wrapper) return;
+      const isHidden = wrapper.classList.contains('hidden');
+      wrapper.classList.toggle('hidden', !isHidden);
+      if (btn) btn.textContent = isHidden ? 'Hide 3D' : '3D Deck';
+      if (isHidden) {
+        window.dispatchEvent(new Event('resize'));
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. DATA: 18-KEY SKILL MATRIX, PROJECTS & EXPERIENCE
+    // -----------------------------------------------------------------------
+    const keycapSpecs = [
+      { key: 'Q', label: 'SIMPY', category: 'HEALTHCARE SYSTEMS & SIMULATION', title: 'SimPy Digital Process Twins', level: 'EXPERT', desc: 'Virtual models of hospital radiology and pathology departments used to test changes safely before spending money or disrupting patient care. First-author IEEE ICHI 2026 paper.', metric: "Impact: IEEE ICHI '26 + POMS Stockholm", filter: 'simulation' },
+      { key: 'W', label: 'GUROBI', category: 'OPERATIONS & OPTIMIZATION', title: 'MILP & Supply Chain Optimization', level: 'ADVANCED', desc: 'Mathematical models that help hospitals and supply chains make smarter staffing, scheduling, and inventory decisions under real-world budget limits.', metric: 'Impact: Cost & Wait-Time Reduction', filter: 'optimization' },
+      { key: 'E', label: 'PY', category: 'ENGINEERING & ANALYTICS', title: 'Python & Data Pipelines', level: 'EXPERT', desc: 'End-to-end scripting for cleaning messy operational data, building forecasting models, running simulations, and automating recurring reports.', metric: 'Impact: Production Hospital & Startup Builds', filter: 'all' },
+      { key: 'R', label: 'SQL', category: 'DATA INFRASTRUCTURE', title: 'SQL & Relational Databases', level: 'EXPERT', desc: 'Structuring and querying complex healthcare and business datasets so teams get fast, trustworthy answers.', metric: 'Impact: ~14,000 Patients Mapped', filter: 'simulation' },
+      { key: 'T', label: 'AI', category: 'APPLIED AI & POLICY', title: 'Clinical AI & Governance', level: 'ADVANCED', desc: 'Designing practical AI tools for healthcare operations with human-in-the-loop safety, clear metrics, and responsible governance.', metric: 'Impact: CHAI & Heinz AI Club', filter: 'ai-policy' },
+      { key: 'Y', label: 'LLM', category: 'APPLIED AI & AGENTS', title: 'Agentic Workflows & LLMs', level: 'ADVANCED', desc: 'Building focused AI assistants that cut down repetitive admin work like documentation review, triage routing, and research synthesis.', metric: 'Impact: RCM & Workflow Automation', filter: 'ai-policy' },
+      { key: 'A', label: 'UPMC', category: 'HEALTHCARE DELIVERY', title: 'Hospital Operations & Care Pathways', level: 'EXPERT', desc: 'Partnering directly with clinicians and health system leaders to spot bottlenecks and design smoother patient journeys.', metric: 'Impact: TwinBench & Magee-Womens', filter: 'simulation' },
+      { key: 'S', label: 'GTM', category: 'STRATEGY & VENTURES', title: 'Go-To-Market & Startup Building', level: 'ADVANCED', desc: "Turning early ideas into real products, testing pricing and positioning, and pitching investors. Backed by building Thnkrr.", metric: "Impact: NY Venture Summit '26 & +25% Retention", filter: 'ai-policy' },
+      { key: 'D', label: 'RCM', category: 'HEALTHCARE FINANCE', title: 'Revenue Cycle Management', level: 'INTERMEDIATE', desc: 'Understanding claims, denials, and billing workflows so operational fixes also protect hospital financial health.', metric: 'Impact: Denial Pattern Analysis', filter: 'optimization' },
+      { key: 'F', label: 'POL', category: 'HEALTH POLICY & EQUITY', title: 'Health Policy & Student Advocacy', level: 'ADVANCED', desc: 'Translating policy into clear, actionable guidance for both health systems and campus communities.', metric: 'Impact: GSA Fall 2026 Advocacy Award', filter: 'ai-policy' },
+      { key: 'G', label: 'OPS', category: 'CONSULTING & EXECUTION', title: 'Cross-Industry Problem Solving', level: 'EXPERT', desc: 'Adapting quickly to new industries, structuring ambiguous problems, and shipping practical plans executives can act on.', metric: 'Impact: Guiding Elephant Consulting', filter: 'optimization' },
+      { key: 'H', label: 'COMM', category: 'LEADERSHIP & STORYTELLING', title: 'Clear Communication & Alignment', level: 'EXPERT', desc: 'Bridging engineers, clinicians, and business leaders so everyone shares the same picture and moves in the same direction.', metric: 'Impact: HBA Marie Curie Award 2026', filter: 'all' },
+      { key: 'Z', label: 'TIME', category: 'ANALYTICS & FORECASTING', title: 'Time Series & Demand Forecasting', level: 'ADVANCED', desc: 'Predicting patient volume, staffing needs, and operational demand to prevent surprises before they hit.', metric: 'Impact: NMIMS B.S. Data Science', filter: 'optimization' },
+      { key: 'X', label: 'EXP', category: 'EXPERIMENTATION', title: 'A/B Testing & Experiment Design', level: 'ADVANCED', desc: 'Designing clean tests to measure whether a new workflow, feature, or policy actually makes things better.', metric: 'Impact: Measurable Retention Gains', filter: 'all' },
+      { key: 'C', label: 'DASH', category: 'DECISION INTELLIGENCE', title: 'Executive Dashboards & BI', level: 'EXPERT', desc: 'Turning raw metrics into clean, visual briefings that help busy leaders make decisions in seconds.', metric: 'Impact: Cross-Functional Reporting', filter: 'all' },
+      { key: 'V', label: 'FHIR', category: 'HEALTH IT STANDARDS', title: 'Interoperability & Health IT', level: 'INTERMEDIATE', desc: 'Working with modern healthcare data standards and EHR workflows to connect tools cleanly.', metric: 'Impact: CMU Heinz MS-HCAIT', filter: 'ai-policy' },
+      { key: 'B', label: 'DES', category: 'SYSTEMS MODELING', title: 'Discrete-Event Simulation', level: 'EXPERT', desc: 'Mapping step-by-step queues, wait times, and bottlenecks across complex service lines.', metric: 'Impact: Radiology & Pathology Twins', filter: 'simulation' },
+      { key: 'N', label: 'LEAD', category: 'COMMUNITY & GOVERNANCE', title: 'Team & Community Leadership', level: 'EXPERT', desc: 'Leading student governance, DEI initiatives, and professional networks with empathy and follow-through.', metric: 'Impact: GSA Rep & MSHCAIT Rep', filter: 'all' }
+    ];
+
+    const projectsData = [
+      {
+        id: 'upmc-twinbench',
+        badge: 'SIMULATION • IEEE ICHI 2026',
+        title: 'UPMC-AIMSEC: Digital Process Twin & TwinBench',
+        subtitle: 'UPMC Health System • Radiology & Pathology Workflows',
+        summary: 'Built a virtual hospital twin to safely test staffing and scheduling changes before touching real patient care, plus a benchmark for comparing AI models.',
+        impact: 'First-Author IEEE ICHI 2026 • POMS Stockholm',
+        tags: ['SimPy', 'Python', 'Hospital Ops', 'Benchmarking'],
+        category: 'simulation',
+        bullets: [
+          'Built a discrete-event simulation digital twin modeling end-to-end radiology and pathology turnaround times.',
+          'Created TwinBench to evaluate how well operational scenarios hold up under sudden demand spikes.',
+          'Accepted as a first-author paper at IEEE ICHI 2026 and presented at POMS Stockholm.'
+        ]
+      },
+      {
+        id: 'upmc-magee',
+        badge: 'POPULATION HEALTH • ~14,000 PATIENTS',
+        title: 'UPMC Magee-Womens Hospital: Maternal Behavioral Health Access & Triage',
+        subtitle: 'UPMC Magee-Womens Hospital • Clinical Care Pathways',
+        summary: 'Mapped depression screenings, social needs, and wait times for ~14,000 pregnant patients to redesign referral triage and reduce delays.',
+        impact: '~14,000 Pregnant Patients Mapped • Capacity Simulation',
+        tags: ['Population Health', 'Triage Modeling', 'Simulation', 'Python'],
+        category: 'simulation',
+        bullets: [
+          'Analyzed screening and referral pathways across approximately 14,000 pregnant patients.',
+          'Identified bottlenecks between positive depression screenings and behavioral-health appointments.',
+          'Modeled redesigned triage workflows to improve timely access to care.'
+        ]
+      },
+      {
+        id: 'pharma-milp',
+        badge: 'OPTIMIZATION • SUPPLY CHAIN',
+        title: 'Healthcare Supply Chain & Staffing Optimizer',
+        subtitle: 'Mathematical Optimization • Resource Allocation',
+        summary: 'A practical planning model that balances hospital staffing, inventory buffers, and costs so teams stay resilient during shortages.',
+        impact: 'Lower Costs • Stronger Service Levels',
+        tags: ['Gurobi', 'MILP', 'Python', 'Operations'],
+        category: 'optimization',
+        bullets: [
+          'Formulated mixed-integer linear programs to balance labor, inventory, and service-level constraints.',
+          'Stress-tested allocations against demand surges and supplier lead-time variability.',
+          'Delivered clear visual trade-offs so non-technical managers could choose the best plan.'
+        ]
+      },
+      {
+        id: 'thnkrr',
+        badge: 'STARTUP • PRODUCT & GTM',
+        title: 'Thnkrr: Strategy, Product & Growth',
+        subtitle: 'Venture Building • Cross-Industry Execution',
+        summary: 'Helped build and grow Thnkrr from early concept to live user traction, refining the product story and go-to-market playbook.',
+        impact: "NY Venture Summit '26 • +25% Retention",
+        tags: ['GTM Strategy', 'Product', 'Analytics', 'Growth'],
+        category: 'ai-policy',
+        bullets: [
+          'Ran rapid user discovery and product experiments to boost retention by over 25%.',
+          'Crafted investor narratives and go-to-market plans featured at NY Venture Summit 2026.',
+          'Proved ability to move fast, wear multiple hats, and deliver outside traditional healthcare.'
+        ]
+      },
+      {
+        id: 'rcm-ai',
+        badge: 'APPLIED AI • REVENUE CYCLE',
+        title: 'Clinical & RCM Workflow AI Prototype',
+        subtitle: 'Healthcare AI • Process Automation',
+        summary: 'Explored how practical AI assistants can flag claim denial risks early and save staff hours of repetitive manual review.',
+        impact: 'Faster Triage • Fewer Manual Touches',
+        tags: ['LLMs', 'Healthcare AI', 'RCM', 'Python'],
+        category: 'ai-policy',
+        bullets: [
+          'Mapped common denial patterns and documentation gaps across hospital billing workflows.',
+          'Prototyped a human-in-the-loop assistant to surface actionable next steps for billing specialists.',
+          'Prioritized explainability and clear audit trails so teams can trust every suggestion.'
+        ]
+      },
+      {
+        id: 'edi-handbook',
+        badge: 'POLICY • GSA ADVOCACY AWARD',
+        title: 'International Student Immigration Emergencies Handbook',
+        subtitle: 'CMU GSA EDI Committee • Campus Policy',
+        summary: 'Led the creation of a plain-language emergency guide so international students know their rights, contacts, and next steps during urgent situations.',
+        impact: 'Fall 2026 GSA Advocacy Award',
+        tags: ['Policy', 'Advocacy', 'Communication', 'Leadership'],
+        category: 'ai-policy',
+        bullets: [
+          'Partnered with the CMU GSA Equity, Diversity & Inclusion (EDI) committee to identify urgent student needs.',
+          'Translated complex procedures into a clear, accessible handbook for international students.',
+          'Earned the Fall 2026 Advocacy Award from the Graduate Student Assembly.'
+        ]
+      }
+    ];
+
+    const experienceData = [
+      {
+        role: 'Graduate Research Assistant (Digital Process Twins)',
+        org: 'UPMC / Carnegie Mellon University, Heinz College',
+        period: '2025 – Present',
+        location: 'Pittsburgh, PA',
+        category: 'Healthcare Systems & Simulation',
+        bullets: [
+          'Lead simulation modeling for hospital radiology and pathology workflows to test operational changes safely.',
+          'First-author on IEEE ICHI 2026 paper and presenter at POMS Stockholm.',
+          'Partner closely with clinical and operational stakeholders to translate data into practical improvements.'
+        ]
+      },
+      {
+        role: 'Strategy & Operations Consultant',
+        org: 'Guiding Elephant Consulting',
+        period: '2025 – Present',
+        location: 'Remote / Cross-Industry',
+        category: 'Consulting & Adaptability',
+        bullets: [
+          'Solve ambiguous business and operational problems across industries, bringing structure and speed.',
+          'Run stakeholder interviews, analyze performance data, and present clear executive recommendations.',
+          'Demonstrate fast learning and crisp communication in new domains beyond healthcare.'
+        ]
+      },
+      {
+        role: 'Builder & Growth Lead',
+        org: 'Thnkrr',
+        period: '2025 – Present',
+        location: 'United States',
+        category: 'Startups & GTM',
+        bullets: [
+          'Supported product iteration, user retention experiments (+25%), and go-to-market execution.',
+          'Helped prepare venture storytelling for NY Venture Summit 2026.',
+          'Thrived in a fast-moving startup environment balancing strategy with hands-on delivery.'
+        ]
+      },
+      {
+        role: 'Data Science & Analytics Experience',
+        org: 'NMIMS & Applied Research Projects',
+        period: '2022 – 2025',
+        location: 'Mumbai, India',
+        category: 'Data Science Foundation',
+        bullets: [
+          'Built strong foundations in Python, SQL, machine learning, time series forecasting, and experimental design.',
+          'Delivered end-to-end analytics projects turning raw datasets into clear, decision-ready stories.'
+        ]
+      }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 3. UI RENDERERS: KEY GRID, TELEMETRY HUD, PROJECTS, EXPERIENCE, MODAL
+    // -----------------------------------------------------------------------
+    function updateTelemetryHUD(spec) {
+      if (!spec) return;
+      activeKeyCode = spec.key;
+
+      // Desktop HUD
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('hud-category', spec.category);
+      setTxt('hud-shortcut', `KEY [${spec.key}]`);
+      setTxt('hud-title', spec.title);
+      setTxt('hud-level', spec.level);
+      setTxt('hud-desc', spec.desc);
+      setTxt('hud-metric', spec.metric);
+      setTxt('canvas-active-key', `${spec.label} [${spec.key}]`);
+
+      // Mobile HUD
+      setTxt('hud-category-mobile', spec.category);
+      setTxt('hud-level-mobile', spec.level);
+      setTxt('hud-title-mobile', spec.title);
+      setTxt('hud-desc-mobile', spec.desc);
+      setTxt('hud-metric-mobile', spec.metric);
+      setTxt('mobile-filter-status-label', `${spec.label} [${spec.key}]`);
+
+      // Highlight active chips
+      document.querySelectorAll('.quick-key-btn').forEach(btn => {
+        const isActive = btn.dataset.key === spec.key;
+        btn.classList.toggle('bg-accent-main', isActive);
+        btn.classList.toggle('text-slate-950', isActive);
+        btn.classList.toggle('font-bold', isActive);
+        btn.classList.toggle('border-emerald-400', isActive);
+        btn.classList.toggle('text-theme-primary', !isActive);
+      });
+    }
+
+    function selectSkillKey(keyCode, playSound = true) {
+      const spec = keycapSpecs.find(k => k.key === keyCode);
+      if (!spec) return;
+      updateTelemetryHUD(spec);
+      if (playSound) playMechanicalClick(0.9 + Math.random() * 0.25);
+    }
+
+    function renderQuickKeyGrid() {
+      const desktopGrid = document.getElementById('quick-key-grid');
+      const mobileStrip = document.getElementById('mobile-key-strip');
+
+      if (desktopGrid) {
+        desktopGrid.innerHTML = keycapSpecs.map(spec => `
+          <button
+            type="button"
+            data-key="${spec.key}"
+            onclick="selectSkillKey('${spec.key}')"
+            class="quick-key-btn px-2 py-2 rounded-lg border border-theme bg-theme-secondary text-theme-primary hover:border-emerald-400 transition-all cursor-pointer flex items-center justify-between gap-1"
+          >
+            <span class="truncate">${spec.label}</span>
+            <span class="opacity-60 text-[9px]">${spec.key}</span>
+          </button>
+        `).join('');
+      }
+
+      if (mobileStrip) {
+        mobileStrip.innerHTML = keycapSpecs.map(spec => `
+          <button
+            type="button"
+            data-key="${spec.key}"
+            onclick="selectSkillKey('${spec.key}')"
+            class="quick-key-btn snap-start shrink-0 px-3 py-1.5 rounded-full border border-theme bg-theme-secondary text-theme-primary font-mono text-[11px] hover:border-emerald-400 transition-all cursor-pointer"
+          >
+            ${spec.label} <span class="opacity-60">[${spec.key}]</span>
+          </button>
+        `).join('');
+      }
+
+      updateTelemetryHUD(keycapSpecs[0]);
+    }
+
+    function renderProjects(filter = 'all') {
+      const grid = document.getElementById('projects-grid');
+      if (!grid) return;
+      currentFilter = filter;
+
+      const filtered = filter === 'all'
+        ? projectsData
+        : projectsData.filter(p => p.category === filter);
+
+      grid.innerHTML = filtered.map(proj => `
+        <article class="surface-card rounded-2xl p-6 flex flex-col justify-between gap-5">
+          <div class="space-y-3">
+            <span class="inline-block font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              ${proj.badge}
+            </span>
+            <div>
+              <h3 class="font-display font-bold text-xl text-theme-primary leading-snug">${proj.title}</h3>
+              <p class="font-mono text-[11px] text-accent-sec mt-1">${proj.subtitle}</p>
+            </div>
+            <p class="text-sm text-theme-muted leading-relaxed">${proj.summary}</p>
+          </div>
+          <div class="space-y-4 pt-3 border-t border-theme">
+            <div class="font-mono text-[11px] text-theme-primary font-semibold">${proj.impact}</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${proj.tags.map(t => `<span class="px-2 py-0.5 rounded bg-theme-secondary border border-theme font-mono text-[10px] text-theme-muted">${t}</span>`).join('')}
+            </div>
+            <button
+              type="button"
+              onclick="openProjectModal('${proj.id}')"
+              class="w-full py-2.5 px-4 rounded-xl border border-theme bg-theme-secondary hover:border-emerald-400 font-mono text-xs font-bold text-theme-primary uppercase tracking-wider transition-colors cursor-pointer"
+            >
+              Open System Brief &rarr;
+            </button>
+          </div>
+        </article>
+      `).join('');
+
+      const statusLabel = document.getElementById('filter-status-label');
+      if (statusLabel) {
+        statusLabel.textContent = filter === 'all'
+          ? 'Showing All Builds'
+          : `Filtered: ${filter.toUpperCase()} (${filtered.length})`;
+      }
+    }
+
+    function filterProjects(filter, playSound = false) {
+      renderProjects(filter);
+      document.querySelectorAll('.proj-filter-btn').forEach(btn => {
+        const isActive = btn.dataset.filter === filter;
+        btn.classList.toggle('bg-accent-main', isActive);
+        btn.classList.toggle('text-slate-950', isActive);
+        btn.classList.toggle('font-bold', isActive);
+        btn.classList.toggle('border', !isActive);
+        btn.classList.toggle('border-theme', !isActive);
+        btn.classList.toggle('text-theme-muted', !isActive);
+      });
+      if (playSound) playMechanicalClick(1.1);
+    }
+
+    function jumpToActiveProject() {
+      const spec = keycapSpecs.find(k => k.key === activeKeyCode);
+      const targetFilter = spec ? spec.filter : 'all';
+      filterProjects(targetFilter, true);
+      document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderExperience() {
+      const list = document.getElementById('experience-list');
+      if (!list) return;
+      list.innerHTML = experienceData.map(exp => `
+        <article class="surface-card rounded-2xl p-6 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+            <span class="px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30 font-bold">${exp.category}</span>
+            <span class="text-theme-muted">${exp.period} &bull; ${exp.location}</span>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-xl text-theme-primary">${exp.role}</h3>
+            <p class="font-semibold text-sm text-accent-sec">${exp.org}</p>
+          </div>
+          <ul class="space-y-1.5 text-sm text-theme-muted list-disc list-inside pt-1">
+            ${exp.bullets.map(b => `<li>${b}</li>`).join('')}
+          </ul>
+        </article>
+      `).join('');
+    }
+
+    function openProjectModal(id) {
+      const proj = projectsData.find(p => p.id === id);
+      if (!proj) return;
+      document.getElementById('modal-badge').textContent = proj.badge;
+      document.getElementById('modal-title').textContent = proj.title;
+      document.getElementById('modal-subtitle').textContent = proj.subtitle;
+      document.getElementById('modal-tags').innerHTML = proj.tags.map(t =>
+        `<span class="px-2.5 py-1 rounded-lg bg-theme-secondary border border-theme font-mono text-[10px] text-theme-muted">${t}</span>`
+      ).join('');
+      document.getElementById('modal-bullets').innerHTML = proj.bullets.map(b =>
+        `<p class="flex items-start gap-2.5"><span class="text-emerald-400 font-bold mt-0.5">&rarr;</span><span>${b}</span></p>`
+      ).join('');
+      const modal = document.getElementById('project-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      playMechanicalClick(1.2);
+    }
+
+    function closeProjectModal() {
+      const modal = document.getElementById('project-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. THREE.JS 3D INTERACTIVE KEYBOARD DECK
+    // -----------------------------------------------------------------------
+    let kbCamera = null;
+    let kbControls = null;
+    const kbMeshes = [];
+
+    function resetCameraView() {
+      if (kbCamera && kbControls) {
+        kbCamera.position.set(0, 6.2, 6.4);
+        kbControls.target.set(0, 0, 0);
+        kbControls.update();
+      }
+      playMechanicalClick(0.95);
+    }
+
+    function triggerDemoWave() {
+      playMechanicalClick(1.25);
+      kbMeshes.forEach((mesh, idx) => {
+        setTimeout(() => {
+          mesh.userData.pressOffset = 0.22;
+        }, idx * 45);
+      });
+    }
+
+    function init3DKeyboard() {
+      const canvas = document.getElementById('keyboard-canvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(38, 16 / 10, 0.1, 100);
+      camera.position.set(0, 6.2, 6.4);
+      kbCamera = camera;
+
+      const controls = new THREE.OrbitControls(camera, canvas);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+      controls.enablePan = false;
+      controls.minDistance = 4.5;
+      controls.maxDistance = 12;
+      controls.maxPolarAngle = Math.PI / 2.2;
+      kbControls = controls;
+
+      // Lighting
+      scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+      const keyLight = new THREE.DirectionalLight(0x10b981, 0.9);
+      keyLight.position.set(4, 8, 5);
+      scene.add(keyLight);
+      const rimLight = new THREE.DirectionalLight(0x0ea5e9, 0.65);
+      rimLight.position.set(-5, 5, -4);
+      scene.add(rimLight);
+
+      // Chassis plate
+      const plateGeo = new THREE.BoxGeometry(7.2, 0.35, 3.8);
+      const plateMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.45, metalness: 0.55 });
+      const plate = new THREE.Mesh(plateGeo, plateMat);
+      plate.position.y = -0.25;
+      scene.add(plate);
+
+      // 6x3 Keycaps
+      const cols = 6;
+      const spacingX = 1.12;
+      const spacingZ = 1.12;
+      const startX = -((cols - 1) * spacingX) / 2;
+      const startZ = -spacingZ;
+
+      keycapSpecs.forEach((spec, idx) => {
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        const geo = new THREE.BoxGeometry(0.95, 0.42, 0.95);
+        const color = row === 0 ? 0x10b981 : row === 1 ? 0x0ea5e9 : 0xf59e0b;
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0x1e293b,
+          emissive: color,
+          emissiveIntensity: 0.14,
+          roughness: 0.35,
+          metalness: 0.25
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(startX + col * spacingX, 0.12, startZ + row * spacingZ);
+        mesh.userData = { spec, baseY: 0.12, pressOffset: 0 };
+        scene.add(mesh);
+        kbMeshes.push(mesh);
+      });
+
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(kbMeshes);
+        if (hits.length > 0) {
+          const hit = hits[0].object;
+          hit.userData.pressOffset = 0.2;
+          selectSkillKey(hit.userData.spec.key);
+        }
+      });
+
+      function resizeCanvas() {
+        const parent = canvas.parentElement;
+        if (!parent) return;
+        const w = parent.clientWidth || 600;
+        const h = parent.clientHeight || 420;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Physical keyboard support [Q-N]
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'Escape') { closeProjectModal(); return; }
+        const upper = e.key.toUpperCase();
+        const mesh = kbMeshes.find(m => m.userData.spec.key === upper);
+        if (mesh) {
+          mesh.userData.pressOffset = 0.22;
+          selectSkillKey(upper);
+        }
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        kbMeshes.forEach(mesh => {
+          mesh.userData.pressOffset *= 0.84;
+          mesh.position.y = mesh.userData.baseY - mesh.userData.pressOffset;
+        });
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    // -----------------------------------------------------------------------
+    // 5B. AUTO-SCROLLING PHOTO GALLERY (Auto-discovers gallery-* in GitHub!)
+    // -----------------------------------------------------------------------
+    const GITHUB_REPO = 'vidhi-ds-24/vidhikothari.github.io';
+
+    // Optional captions keyed by filename (add any you want; otherwise it stays clean!)
+    const galleryCaptions = {
+      'cmu-ensemble.jpg': { tag: 'Performance', caption: 'Singing with the CMU Indian Ensemble' },
+      'gallery-1.jpg': { tag: 'Conference', caption: 'IEEE ICHI 2026 & POMS Stockholm Research' },
+      'gallery-2.jpg': { tag: 'Award', caption: 'HBA Pittsburgh Marie Curie Award 2026' },
+      'gallery-3.jpg': { tag: 'Leadership', caption: 'CMU GSA Fall 2026 Advocacy Award' },
+      'gallery-4.jpg': { tag: 'Startup', caption: 'Building Thnkrr & NY Venture Summit 2026' },
+      'gallery-5.jpg': { tag: 'Healthcare', caption: 'UPMC & Heinz College Community' }
+    };
+
+    // Fallback list used if offline or if GitHub API rate-limits
+    const fallbackGalleryPhotos = [
+      {
+        src: 'cmu-ensemble.jpg',
+        tag: 'Performance',
+        caption: 'Singing with the CMU Indian Ensemble'
+      }
+    ];
+
+    function buildGalleryHTML(photos) {
+      // Duplicate the list once so the CSS marquee loops seamlessly
+      const items = [...photos, ...photos];
+      return items.map(photo => `
+        <figure class="shrink-0 w-72 sm:w-80 surface-card rounded-2xl overflow-hidden shadow-lg">
+          <div class="relative h-48 sm:h-52 bg-slate-900 overflow-hidden">
+            <img
+              src="${photo.src}"
+              alt="${photo.caption}"
+              class="w-full h-full object-cover"
+              onerror="this.onerror=null;this.src='https://placehold.co/640x420/0F172A/10B981?text=${encodeURIComponent(photo.src)}';"
+            />
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-950/80 border border-emerald-400/40 font-mono text-[10px] font-bold text-emerald-300 backdrop-blur-md">
+              ${photo.tag}
+            </span>
+          </div>
+          <figcaption class="p-4">
+            <p class="text-sm font-medium text-theme-primary leading-snug">${photo.caption}</p>
+            <p class="font-mono text-[10px] text-theme-muted mt-1">${photo.src}</p>
+          </figcaption>
+        </figure>
+      `).join('');
+    }
+
+    async function renderGallery() {
+      const track = document.getElementById('gallery-track');
+      if (!track) return;
+
+      let photos = [...fallbackGalleryPhotos];
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/`);
+        if (res.ok) {
+          const files = await res.json();
+          const galleryPattern = /^gallery-\d+\.(jpg|jpeg|png|webp)$/i;
+
+          const discovered = files
+            .filter(f => f.type === 'file' && (galleryPattern.test(f.name) || f.name.toLowerCase() === 'cmu-ensemble.jpg'))
+            .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+            .map(f => {
+              const meta = galleryCaptions[f.name.toLowerCase()] || {};
+              return {
+                src: f.name,
+                tag: meta.tag || 'Milestone',
+                caption: meta.caption || f.name.replace(/\.(jpg|jpeg|png|webp)$/i, '').replace(/[-_]/g, ' ')
+              };
+            });
+
+          if (discovered.length > 0) {
+            photos = discovered;
+          }
+        }
+      } catch (e) {
+        // Silently fall back to fallbackGalleryPhotos if offline or rate-limited
+      }
+
+      track.innerHTML = buildGalleryHTML(photos);
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. HELPERS: PRELOADER, CLIPBOARD, AVATAR UPLOAD & CONTACT FORM
+    // -----------------------------------------------------------------------
+    function dismissPreloader() {
+      const pre = document.getElementById('preloader');
+      if (!pre) return;
+      pre.style.opacity = '0';
+      setTimeout(() => { pre.style.display = 'none'; }, 450);
+    }
+
+    function runBootSequence() {
+      let pct = 0;
+      const bar = document.getElementById('boot-bar');
+      const pctEl = document.getElementById('boot-pct');
+      const statusEl = document.getElementById('boot-status');
+      const stages = [
+        'CALIBRATING 18 KEYSWITCH ACTUATORS...',
+        'LOADING SIMPY & GUROBI TELEMETRY...',
+        'HEALTHCARE COMMAND DECK READY.'
+      ];
+      const timer = setInterval(() => {
+        pct += 25;
+        if (bar) bar.style.width = `${Math.min(pct, 100)}%`;
+        if (pctEl) pctEl.textContent = `${Math.min(pct, 100)}%`;
+        if (statusEl && pct === 50) statusEl.textContent = stages[1];
+        if (statusEl && pct >= 100) statusEl.textContent = stages[2];
+        if (pct >= 100) {
+          clearInterval(timer);
+          setTimeout(dismissPreloader, 260);
+        }
+      }, 220);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 2800);
+    }
+
+    function copyToClipboard(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} copied: ${text}`);
+      } catch (e) {
+        showToast(`${label}: ${text}`);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function handleContactSubmit(event) {
+      event.preventDefault();
+      const name = document.getElementById('sender-name').value.trim();
+      playMechanicalClick(1.25);
+      showToast(`Dispatch queued for Vidhi Kothari from ${name}`);
+      event.target.reset();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      runBootSequence();
+      renderQuickKeyGrid();
+      renderProjects('all');
+      renderExperience();
+      renderGallery();
+      init3DKeyboard();
+    });
+  </script>
+</body>
+</html>
